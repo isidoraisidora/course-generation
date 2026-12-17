@@ -5,6 +5,7 @@ from pydantic import ValidationError
 
 from app.outline import generate_outline
 from app.schemas import CourseRequest
+from app.sources import SourceRetrievalError, fetch_sources
 
 
 def positive_int(value: str) -> int:
@@ -48,8 +49,11 @@ def main() -> int:
             weekly_hours=args.weekly_hours,
             level=args.level,
         )
-        outline = generate_outline(request)
+        sources = fetch_sources(request.topic)
+        outline = generate_outline(request, sources)
     except ValidationError as error:
+        parser.error(str(error))
+    except SourceRetrievalError as error:
         parser.error(str(error))
 
     print(json.dumps(outline.model_dump(), indent=2, ensure_ascii=False))

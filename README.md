@@ -1,7 +1,8 @@
 # Course Builder
 
-Course Builder is currently in Phase 1: a CLI that generates and validates a
-week-by-week course outline.
+Course Builder generates and validates a week-by-week course outline using
+reference material retrieved from Wikipedia and Project Gutenberg. The CLI
+includes source citations in its JSON output.
 
 ## Configure the LLM
 
@@ -22,9 +23,13 @@ Configuration:
 | `LLM_MAX_RPM` | No | `10` | Maximum request rate per process |
 | `REDIS_URL` | Yes | — | Redis connection URL for persistent response caching |
 
-The CLI validates every response with Pydantic and caches successful results in
-Redis, keyed by the prompts, schema, and model. Redis must be reachable before
-outline generation.
+For each course topic, the CLI searches Wikipedia for an article extract and
+Project Gutenberg for a plain-text book. Both sources must return usable text;
+retrieval failures are reported rather than silently ignored. Their excerpts
+inform outline generation, and their titles and URLs are included in the output.
+The CLI validates every LLM response with Pydantic and caches successful
+responses in Redis, keyed by the prompts, schema, and model. Redis must be
+reachable before outline generation.
 
 ## Install and run
 

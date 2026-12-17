@@ -51,8 +51,15 @@ class OutlineDraft(BaseModel):
         return self
 
 
+class SourceReference(BaseModel):
+    provider: Literal["wikipedia", "gutenberg"]
+    title: str
+    url: str
+
+
 class CourseOutline(BaseModel):
     topic: str
     weeks: list[WeekOutline]
     weekly_hours: float
     level: Literal["beginner", "intermediate", "advanced"]
+    sources: list[SourceReference] = Field(default_factory=list)
