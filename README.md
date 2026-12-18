@@ -88,3 +88,10 @@ docker compose up --build
 The browser app is available at <http://localhost:8000>; interactive API docs
 are at <http://localhost:8000/docs>. Redis data is stored in a named Docker
 volume. Stop the services with `docker compose down`.
+
+## GitHub Actions
+
+The CI workflow runs the backend tests on every push and on pull requests
+targeting `main`. After tests pass, it builds the Docker image to verify the
+container configuration. It can also be started manually from the Actions tab.
+The workflow does not publish the image or deploy the app.
