@@ -1,8 +1,9 @@
 # Course Builder
 
-Course Builder generates and validates a week-by-week course outline using
-reference material retrieved from Wikipedia and Project Gutenberg. The CLI
-includes source citations in its JSON output.
+Course Builder generates and validates a week-by-week self-study course using
+reference material retrieved from Wikipedia and Project Gutenberg. Each week
+includes a lesson summary, learning objectives, key concepts, and review
+questions. The output includes source citations.
 
 ## Configure the LLM
 
@@ -26,10 +27,10 @@ Configuration:
 For each course topic, the CLI searches Wikipedia for an article extract and
 Project Gutenberg for a plain-text book. Both sources must return usable text;
 retrieval failures are reported rather than silently ignored. Their excerpts
-inform outline generation, and their titles and URLs are included in the output.
+inform course generation, and their titles and URLs are included in the output.
 The CLI validates every LLM response with Pydantic and caches successful
 responses in Redis, keyed by the prompts, schema, and model. Redis must be
-reachable before outline generation.
+reachable before course generation.
 
 ## Install and run
 
@@ -64,3 +65,25 @@ The API exposes `GET /health` and `POST /courses`. Example request:
   "level": "beginner"
 }
 ```
+
+Each generated week contains a short `lesson_summary`, `learning_objectives`,
+`key_concepts`, and `review_questions`. Retrieved source titles and URLs are
+returned in the course's `sources` list.
+
+## Run with Docker
+
+From the repository root, create `.env` and set `LLM_API_KEY`:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Then build and start the API and Redis:
+
+```powershell
+docker compose up --build
+```
+
+The API is available at <http://localhost:8000>; interactive API docs are at
+<http://localhost:8000/docs>. Redis data is stored in a named Docker volume.
+Stop the services with `docker compose down`.

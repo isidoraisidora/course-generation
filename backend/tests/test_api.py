@@ -44,6 +44,18 @@ class CourseApiTests(unittest.TestCase):
                     "week_number": 1,
                     "theme": "Foundations and context",
                     "key_concepts": ["Origins", "Core terms", "Historical setting"],
+                    "lesson_summary": (
+                        "Study the historical origins and define the foundational "
+                        "terms that shape Stoic philosophy."
+                    ),
+                    "learning_objectives": [
+                        "Describe the historical origins",
+                        "Explain foundational terms",
+                    ],
+                    "review_questions": [
+                        "Where did Stoicism originate?",
+                        "Which terms define its foundations?",
+                    ],
                 }
             ],
         }
@@ -60,6 +72,10 @@ class CourseApiTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["topic"], "Stoic philosophy")
+        week = response.json()["weeks"][0]
+        self.assertIn("lesson_summary", week)
+        self.assertEqual(len(week["learning_objectives"]), 2)
+        self.assertEqual(len(week["review_questions"]), 2)
         fetch_sources.assert_called_once_with("Stoic philosophy")
         generate_outline.assert_called_once()
 

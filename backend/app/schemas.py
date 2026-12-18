@@ -18,6 +18,9 @@ class WeekOutline(BaseModel):
     week_number: int = Field(ge=1, le=52)
     theme: str = Field(min_length=8, max_length=160)
     key_concepts: list[str] = Field(min_length=3, max_length=5)
+    lesson_summary: str = Field(min_length=30, max_length=1200)
+    learning_objectives: list[str] = Field(min_length=2, max_length=4)
+    review_questions: list[str] = Field(min_length=2, max_length=4)
 
     @field_validator("theme")
     @classmethod
@@ -35,6 +38,26 @@ class WeekOutline(BaseModel):
         if len({concept.casefold() for concept in concepts}) != len(concepts):
             raise ValueError("key concepts must be unique")
         return concepts
+
+    @field_validator("lesson_summary")
+    @classmethod
+    def lesson_summary_must_not_be_blank(cls, value: str) -> str:
+        if not value:
+            raise ValueError("lesson summary must not be blank")
+        return value
+
+    @field_validator("learning_objectives", "review_questions")
+    @classmethod
+    def course_material_must_be_unique_and_nonblank(
+        cls,
+        values: list[str],
+    ) -> list[str]:
+        items = [value.strip() for value in values]
+        if any(not item for item in items):
+            raise ValueError("course material must not be blank")
+        if len({item.casefold() for item in items}) != len(items):
+            raise ValueError("course material items must be unique")
+        return items
 
 
 class OutlineDraft(BaseModel):

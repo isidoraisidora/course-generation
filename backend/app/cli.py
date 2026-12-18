@@ -30,7 +30,7 @@ def positive_float(value: str) -> float:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Generate a validated week-by-week study course outline."
+        description="Generate a validated week-by-week self-study course."
     )
     parser.add_argument("--topic", required=True, help="Subject the course should cover")
     parser.add_argument("--weeks", required=True, type=positive_int)

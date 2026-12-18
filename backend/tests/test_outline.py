@@ -16,11 +16,35 @@ class GenerateOutlineTests(unittest.TestCase):
                         "week_number": 1,
                         "theme": "Foundations and context",
                         "key_concepts": ["Origins", "Core terms", "Historical setting"],
+                        "lesson_summary": (
+                            "Study the historical origins and define the foundational "
+                            "terms that shape Stoic philosophy."
+                        ),
+                        "learning_objectives": [
+                            "Describe the historical origins",
+                            "Explain foundational terms",
+                        ],
+                        "review_questions": [
+                            "Where did Stoicism originate?",
+                            "Which terms define its foundations?",
+                        ],
                     },
                     {
                         "week_number": 2,
                         "theme": "Principles and practice",
                         "key_concepts": ["Virtue", "Judgment", "Daily practice"],
+                        "lesson_summary": (
+                            "Explore Stoic principles and relate them to practical "
+                            "choices in daily life."
+                        ),
+                        "learning_objectives": [
+                            "Explain the role of virtue",
+                            "Apply a Stoic principle to a daily choice",
+                        ],
+                        "review_questions": [
+                            "How does virtue guide a decision?",
+                            "What is one way to apply Stoic principles daily?",
+                        ],
                     },
                 ]
             }
@@ -47,6 +71,18 @@ class GenerateOutlineTests(unittest.TestCase):
                         "week_number": 1,
                         "theme": "Foundations and context",
                         "key_concepts": ["Origins", "Core terms", "Historical setting"],
+                        "lesson_summary": (
+                            "Study the historical origins and define the foundational "
+                            "terms that shape Stoic philosophy."
+                        ),
+                        "learning_objectives": [
+                            "Describe the historical origins",
+                            "Explain foundational terms",
+                        ],
+                        "review_questions": [
+                            "Where did Stoicism originate?",
+                            "Which terms define its foundations?",
+                        ],
                     }
                 ]
             }
@@ -73,6 +109,18 @@ class GenerateOutlineTests(unittest.TestCase):
                             "Origins",
                             "Core terms",
                             "Historical setting",
+                        ],
+                        "lesson_summary": (
+                            "Study the origins of Stoicism and use the sources to "
+                            "understand its foundational ideas."
+                        ),
+                        "learning_objectives": [
+                            "Describe the origins of Stoicism",
+                            "Summarize a foundational Stoic idea",
+                        ],
+                        "review_questions": [
+                            "What does the source say about Stoicism's origins?",
+                            "Which foundational idea appears in the source?",
                         ],
                     }
                 ]
@@ -104,10 +152,16 @@ class GenerateOutlineTests(unittest.TestCase):
         prompt = generate_json.call_args.args[1]
         self.assertIn("Stoicism is a school of Hellenistic philosophy.", prompt)
         self.assertIn("Some things are in our control and others are not.", prompt)
+        instructions = generate_json.call_args.args[0]
+        self.assertIn("lesson summary", instructions)
+        self.assertIn("learning objectives", instructions)
+        self.assertIn("review questions", instructions)
         self.assertEqual(
             [source.provider for source in result.sources],
             ["wikipedia", "gutenberg"],
         )
+        self.assertEqual(len(result.weeks[0].learning_objectives), 2)
+        self.assertEqual(len(result.weeks[0].review_questions), 2)
 
 
 if __name__ == "__main__":
