@@ -1,13 +1,13 @@
 :root {
   color-scheme: light;
-  --ink: #1d2c26;
-  --muted: #64736a;
-  --green: #2f684e;
-  --green-dark: #234f3b;
-  --mint: #e8f0e9;
-  --paper: #f6f5ef;
-  --card: #fffefa;
-  --line: #e2e5dc;
+  --ink: #17243a;
+  --muted: #65758b;
+  --navy: #183966;
+  --navy-dark: #10294c;
+  --mist: #e9eff8;
+  --paper: #f5f7fb;
+  --card: #ffffff;
+  --line: #dfe5ef;
   --gold: #c68e4e;
   font-family: "Segoe UI", "Helvetica Neue", sans-serif;
 }
@@ -22,7 +22,7 @@ body {
   margin: 0;
   color: var(--ink);
   background:
-    radial-gradient(ellipse at 18% 30%, rgba(223, 233, 220, 0.55), transparent 34rem),
+    radial-gradient(ellipse at 18% 30%, rgba(218, 229, 245, 0.62), transparent 34rem),
     var(--paper);
 }
 
@@ -42,7 +42,7 @@ footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid rgba(29, 44, 38, 0.1);
+  border-bottom: 1px solid rgba(22, 42, 72, 0.1);
 }
 
 .brand {
@@ -63,14 +63,14 @@ footer {
   place-items: center;
   border-radius: 10px 10px 10px 3px;
   color: white;
-  background: var(--green);
+  background: var(--navy);
   font-family: Georgia, serif;
   font-size: 20px;
   font-weight: 400;
 }
 
 .brand-light {
-  color: var(--green);
+  color: var(--navy);
   font-weight: 400;
 }
 
@@ -88,8 +88,8 @@ footer {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #79a979;
-  box-shadow: 0 0 0 3px rgba(121, 169, 121, 0.15);
+  background: #6f92c7;
+  box-shadow: 0 0 0 3px rgba(111, 146, 199, 0.18);
 }
 
 main {
@@ -106,7 +106,7 @@ main {
 
 .eyebrow {
   margin: 0 0 18px;
-  color: var(--green);
+  color: var(--navy);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -129,7 +129,7 @@ h1 {
 }
 
 h1 span {
-  color: var(--green);
+  color: var(--navy);
   font-style: italic;
 }
 
@@ -145,7 +145,7 @@ h1 span {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #53665b;
+  color: #53647b;
   font-size: 13px;
 }
 
@@ -154,18 +154,18 @@ h1 span {
   width: 25px;
   height: 25px;
   place-items: center;
-  border: 1px solid #d6dfd3;
+  border: 1px solid #d5deeb;
   border-radius: 50%;
-  color: var(--green);
+  color: var(--navy);
   font-size: 15px;
 }
 
 .builder-card {
   padding: 34px;
-  border: 1px solid rgba(37, 68, 51, 0.08);
+  border: 1px solid rgba(28, 57, 96, 0.08);
   border-radius: 18px;
   background: var(--card);
-  box-shadow: 0 18px 50px rgba(35, 57, 42, 0.08);
+  box-shadow: 0 18px 50px rgba(31, 53, 84, 0.09);
 }
 
 .card-heading {
@@ -199,7 +199,7 @@ form {
 
 label {
   margin-top: 3px;
-  color: #3a4b41;
+  color: #3c4d67;
   font-size: 13px;
   font-weight: 600;
 }
@@ -225,8 +225,8 @@ input::placeholder {
 
 input:focus,
 select:focus {
-  border-color: #6d9a7a;
-  box-shadow: 0 0 0 3px rgba(75, 131, 91, 0.12);
+  border-color: #7394c6;
+  box-shadow: 0 0 0 3px rgba(57, 103, 166, 0.14);
 }
 
 .form-row {
@@ -269,7 +269,7 @@ button {
   border: 0;
   border-radius: 8px;
   color: #fff;
-  background: var(--green);
+  background: var(--navy);
   cursor: pointer;
   font: inherit;
   font-size: 14px;
@@ -278,13 +278,13 @@ button {
 }
 
 button:hover:not(:disabled) {
-  background: var(--green-dark);
+  background: var(--navy-dark);
   transform: translateY(-1px);
 }
 
 button:focus-visible,
 a:focus-visible {
-  outline: 3px solid #9bbd9e;
+  outline: 3px solid #9ab2d8;
   outline-offset: 3px;
 }
 
@@ -300,7 +300,7 @@ button:disabled {
 
 .form-footnote {
   margin: 2px 0 0;
-  color: #849087;
+  color: #8490a2;
   font-size: 11px;
   text-align: center;
 }
@@ -352,8 +352,8 @@ button:disabled {
   flex-shrink: 0;
   padding: 9px 12px;
   border-radius: 99px;
-  color: var(--green-dark);
-  background: var(--mint);
+  color: var(--navy-dark);
+  background: var(--mist);
   font-size: 12px;
 }
 
@@ -365,15 +365,15 @@ button:disabled {
 .week-card,
 .sources-card {
   padding: clamp(22px, 4vw, 32px);
-  border: 1px solid rgba(37, 68, 51, 0.09);
+  border: 1px solid rgba(28, 57, 96, 0.09);
   border-radius: 14px;
   background: var(--card);
-  box-shadow: 0 8px 26px rgba(35, 57, 42, 0.04);
+  box-shadow: 0 8px 26px rgba(31, 53, 84, 0.05);
 }
 
 .week-label {
   margin-bottom: 8px;
-  color: var(--green);
+  color: var(--navy);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.13em;
@@ -391,7 +391,7 @@ button:disabled {
 .lesson-summary {
   max-width: 780px;
   margin-bottom: 23px;
-  color: #59685f;
+  color: #596980;
   font-size: 14px;
   line-height: 1.7;
 }
@@ -404,7 +404,7 @@ button:disabled {
 
 .week-details h4 {
   margin: 0 0 10px;
-  color: #637269;
+  color: #68778c;
   font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -416,7 +416,7 @@ button:disabled {
   gap: 8px;
   margin: 0;
   padding-left: 18px;
-  color: #33463a;
+  color: #34445b;
   font-size: 12px;
   line-height: 1.55;
 }
@@ -430,8 +430,8 @@ button:disabled {
 .concept-chip {
   padding: 5px 8px;
   border-radius: 99px;
-  color: #405c49;
-  background: #edf2eb;
+  color: #34557f;
+  background: #edf2fa;
   font-size: 11px;
 }
 
@@ -476,12 +476,12 @@ button:disabled {
 }
 
 .source-link:hover {
-  border-color: #a8c0aa;
-  background: #fbfcf8;
+  border-color: #a8bbd8;
+  background: #fbfcff;
 }
 
 .source-name {
-  color: var(--green-dark);
+  color: var(--navy-dark);
   font-size: 13px;
   font-weight: 600;
 }
@@ -495,13 +495,13 @@ footer {
   display: flex;
   justify-content: space-between;
   padding-block: 21px 30px;
-  border-top: 1px solid rgba(29, 44, 38, 0.1);
-  color: #7b877e;
+  border-top: 1px solid rgba(22, 42, 72, 0.1);
+  color: #79869a;
   font-size: 12px;
 }
 
 footer a {
-  color: var(--green);
+  color: var(--navy);
   text-decoration: none;
 }
 
