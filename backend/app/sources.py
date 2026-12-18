@@ -127,16 +127,33 @@ def fetch_gutenberg(topic: str) -> SourceDocument:
             f"Project Gutenberg returned no matching books for {topic!r}."
         )
 
-    book = entries[0]
-    title_element = book.find(f"{atom}title")
-    identifier_element = book.find(f"{atom}id")
-    title = title_element.text if title_element is not None else None
-    identifier = identifier_element.text if identifier_element is not None else None
-    match = re.search(r"/ebooks/(\d+)(?:\.opds)?$", identifier or "")
-    if not isinstance(title, str) or match is None:
-        raise SourceRetrievalError("Project Gutenberg returned an invalid book entry.")
+    book_details = None
+    for entry in entries:
+        title_element = entry.find(f"{atom}title")
+        identifier_element = entry.find(f"{atom}id")
+        title = (
+            title_element.text.strip()
+            if title_element is not None and title_element.text
+            else ""
+        )
+        identifier = (
+            identifier_element.text.strip()
+            if identifier_element is not None and identifier_element.text
+            else ""
+        )
+        match = re.fullmatch(
+            r"https://www\.gutenberg\.org/ebooks/(\d+)(?:\.opds)?",
+            identifier,
+        )
+        if title and match is not None:
+            book_details = (title, match.group(1))
+            break
+    if book_details is None:
+        raise SourceRetrievalError(
+            "Project Gutenberg returned no usable book entries."
+        )
 
-    book_id = match.group(1)
+    title, book_id = book_details
     download_url = f"https://www.gutenberg.org/ebooks/{book_id}.txt.utf-8"
     try:
         text = _read_url(download_url, "Project Gutenberg").decode("utf-8")

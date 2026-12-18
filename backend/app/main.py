@@ -1,10 +1,13 @@
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from app.outline import generate_outline
 from app.schemas import CourseOutline, CourseRequest
 from app.sources import SourceRetrievalError, fetch_sources
+
+FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
 
 
 app = FastAPI(
@@ -16,6 +19,11 @@ app = FastAPI(
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/my-courses", include_in_schema=False)
+def my_courses_page() -> FileResponse:
+    return FileResponse(FRONTEND_DIR / "my-courses.html")
 
 
 @app.post("/courses", response_model=CourseOutline)
@@ -37,9 +45,6 @@ def create_course(request: CourseRequest) -> CourseOutline:
 
 app.mount(
     "/",
-    StaticFiles(
-        directory=Path(__file__).resolve().parents[2] / "frontend",
-        html=True,
-    ),
+    StaticFiles(directory=FRONTEND_DIR, html=True),
     name="web",
 )

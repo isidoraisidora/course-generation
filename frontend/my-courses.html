@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <meta name="description" content="Return to your saved courses.">
+    <title>My courses — Course Builder</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/my-courses.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Course Builder home">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span>course<span class="brand-light">builder</span></span>
+      </a>
+      <nav class="site-actions" aria-label="Main navigation">
+        <a class="my-courses-link" href="/">Create a course</a>
+        <span class="header-note"><span class="status-dot"></span> Your personal library</span>
+      </nav>
+    </header>
+
+    <main class="library-page">
+      <div class="library-page-heading">
+        <p class="eyebrow">YOUR PERSONAL LIBRARY</p>
+        <h1 id="page-title">My courses</h1>
+        <p class="library-description">Pick up where you left off.</p>
+      </div>
+      <p id="library-status" class="library-status" role="status" aria-live="polite"></p>
+      <section id="saved-course-list" class="saved-course-list" aria-labelledby="page-title"></section>
+      <p class="storage-note">
+        Saved in this browser only; courses are not synced to other devices.
+      </p>
+    </main>
+
+    <footer>
+      <span>Curiosity, with a little structure.</span>
+      <a href="/docs">API documentation</a>
+    </footer>
+  </body>
+</html>

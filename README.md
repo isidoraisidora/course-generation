@@ -69,7 +69,10 @@ and `POST /courses`. Example request:
 
 Each generated week contains a short `lesson_summary`, `learning_objectives`,
 `key_concepts`, and `review_questions`. Retrieved source titles and URLs are
-returned in the course's `sources` list.
+returned in the course's `sources` list. Generated courses can be saved and
+reopened from the separate **My courses** page at <http://localhost:8000/my-courses>.
+The library uses this browser's local storage and does not sync across browsers
+or devices.
 
 ## Run with Docker
 

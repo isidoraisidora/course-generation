@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f6f5ef">
+    <meta name="theme-color" content="#f5f7fb">
     <meta name="description" content="Build a source-grounded study course in minutes.">
     <title>Course Builder — Make learning yours</title>
     <link rel="stylesheet" href="/styles.css">
-    <script src="/app.js" defer></script>
+    <script type="module" src="/app.js"></script>
   </head>
   <body>
     <header class="site-header">
@@ -15,7 +15,12 @@
         <span class="brand-mark" aria-hidden="true">C</span>
         <span>course<span class="brand-light">builder</span></span>
       </a>
-      <span class="header-note"><span class="status-dot"></span> Source-grounded learning</span>
+      <nav class="site-actions" aria-label="Main navigation">
+        <a class="my-courses-link" href="/my-courses">
+          My courses <span id="my-course-count">0</span>
+        </a>
+        <span class="header-note"><span class="status-dot"></span> Source-grounded learning</span>
+      </nav>
     </header>
 
     <main>
@@ -99,6 +104,7 @@
         <div id="request-status" class="request-status" role="status"></div>
         <div id="course-content"></div>
       </section>
+
     </main>
 
     <footer>

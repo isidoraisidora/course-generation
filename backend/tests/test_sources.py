@@ -45,6 +45,8 @@ class SourceRetrievalTests(unittest.TestCase):
         urlopen.side_effect = [
             io.BytesIO(
                 b'<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">'
+                b"<entry><id>https://www.gutenberg.org/ebooks/subjects/search.opds/"
+                b"?query=stoic</id><title>Subjects</title></entry>"
                 b"<entry><id>https://www.gutenberg.org/ebooks/45109.opds</id>"
                 b"<title>The Enchiridion</title></entry></feed>"
             ),

@@ -1,8 +1,21 @@
+import {
+  findSavedCourse,
+  readSavedCourses,
+  writeSavedCourses,
+} from "./course-storage.js";
+
 const form = document.querySelector("#course-form");
 const submitButton = document.querySelector("#submit-button");
 const output = document.querySelector("#course-output");
 const statusMessage = document.querySelector("#request-status");
 const courseContent = document.querySelector("#course-content");
+const savedCourseCount = document.querySelector("#my-course-count");
+
+let savedCourses = [];
+let storageReadError = null;
+let activeCourse = null;
+let activeSavedCourseId = null;
+let saveCourseButton = null;
 
 function createElement(tag, className, text) {
   const element = document.createElement(tag);
@@ -21,6 +34,91 @@ function createList(items, ordered) {
     list.append(createElement("li", "", item));
   }
   return list;
+}
+
+function persistSavedCourses(records) {
+  try {
+    writeSavedCourses(records);
+    return true;
+  } catch {
+    reportCourseStatus(
+      "Could not save changes in this browser. Storage may be disabled or full.",
+      true,
+    );
+    return false;
+  }
+}
+
+function reportCourseStatus(message, isError = false) {
+  statusMessage.className = isError ? "request-status error" : "request-status";
+  statusMessage.textContent = message;
+}
+
+function updateSavedCourseCount() {
+  savedCourseCount.textContent = storageReadError ? "!" : String(savedCourses.length);
+}
+
+function updateSaveButton() {
+  if (!saveCourseButton || !activeCourse) {
+    return;
+  }
+  if (storageReadError) {
+    saveCourseButton.disabled = true;
+    saveCourseButton.textContent = "Storage unavailable";
+    return;
+  }
+
+  const savedRecord =
+    savedCourses.find((record) => record.id === activeSavedCourseId) ||
+    findSavedCourse(activeCourse, savedCourses);
+  activeSavedCourseId = savedRecord ? savedRecord.id : null;
+  saveCourseButton.disabled = Boolean(savedRecord);
+  saveCourseButton.textContent = savedRecord
+    ? "Saved to My Courses"
+    : "Save to My Courses";
+}
+
+function saveActiveCourse() {
+  if (!activeCourse) {
+    return;
+  }
+  if (storageReadError) {
+    reportCourseStatus(
+      "Saved courses could not be loaded, so this course was not saved.",
+      true,
+    );
+    return;
+  }
+
+  const existing = findSavedCourse(activeCourse, savedCourses);
+  if (existing) {
+    activeSavedCourseId = existing.id;
+    updateSaveButton();
+    reportCourseStatus("This course is already in My Courses.");
+    return;
+  }
+
+  let record;
+  try {
+    record = {
+      id: crypto.randomUUID(),
+      saved_at: new Date().toISOString(),
+      course: activeCourse,
+    };
+  } catch {
+    reportCourseStatus("This browser could not create a saved course.", true);
+    return;
+  }
+
+  const updatedCourses = [record, ...savedCourses];
+  if (!persistSavedCourses(updatedCourses)) {
+    return;
+  }
+  savedCourses = updatedCourses;
+  activeSavedCourseId = record.id;
+  updateSavedCourseCount();
+  updateSaveButton();
+  reportCourseStatus("Course saved in this browser.");
 }
 
 function renderWeek(week) {
@@ -79,7 +177,9 @@ function renderSources(sources) {
   return card;
 }
 
-function renderCourse(course) {
+function renderCourse(course, savedCourseId = null) {
+  activeCourse = course;
+  activeSavedCourseId = savedCourseId;
   const header = createElement("div", "course-header");
   const titleGroup = document.createElement("div");
   const weekUnit = course.weeks.length === 1 ? "week" : "weeks";
@@ -92,7 +192,13 @@ function renderCourse(course) {
     "course-meta",
     `${course.weeks.length} ${weekUnit} · ${course.weekly_hours} hrs / week · ${course.level}`,
   );
-  header.append(titleGroup, meta);
+  const actions = createElement("div", "course-actions");
+  saveCourseButton = createElement("button", "save-course-button");
+  saveCourseButton.type = "button";
+  saveCourseButton.addEventListener("click", saveActiveCourse);
+  actions.append(meta, saveCourseButton);
+  header.append(titleGroup, actions);
+  updateSaveButton();
 
   const weeks = createElement("div", "week-list");
   for (const week of course.weeks) {
@@ -152,3 +258,39 @@ form.addEventListener("submit", async (event) => {
     submitButton.disabled = false;
   }
 });
+
+function restoreSavedCourseFromUrl() {
+  const savedCourseId = new URLSearchParams(location.search).get("saved");
+  if (!savedCourseId) {
+    return;
+  }
+
+  output.hidden = false;
+  if (storageReadError) {
+    reportCourseStatus(
+      `Could not load this saved course from browser storage: ${storageReadError.message}`,
+      true,
+    );
+    return;
+  }
+
+  const record = savedCourses.find((course) => course.id === savedCourseId);
+  if (!record) {
+    reportCourseStatus(
+      "This saved course could not be found in this browser. It may have been removed.",
+      true,
+    );
+    return;
+  }
+
+  renderCourse(record.course, record.id);
+  output.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+try {
+  savedCourses = readSavedCourses();
+} catch (error) {
+  storageReadError = error;
+}
+updateSavedCourseCount();
+restoreSavedCourseFromUrl();

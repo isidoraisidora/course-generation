@@ -24,6 +24,11 @@ class CourseApiTests(unittest.TestCase):
         self.assertIn("Build your course", response.text)
         self.assertEqual(self.client.get("/styles.css").status_code, 200)
         self.assertEqual(self.client.get("/app.js").status_code, 200)
+        library = self.client.get("/my-courses")
+        self.assertEqual(library.status_code, 200)
+        self.assertIn("My courses", library.text)
+        self.assertEqual(self.client.get("/course-storage.js").status_code, 200)
+        self.assertEqual(self.client.get("/my-courses.js").status_code, 200)
 
     @patch("app.main.generate_outline")
     @patch("app.main.fetch_sources")
