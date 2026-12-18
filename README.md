@@ -45,3 +45,22 @@ Run the mocked tests from `backend`:
 ```powershell
 py -3.12 -m unittest discover -s tests
 ```
+
+## Run the API
+
+From `backend`:
+
+```powershell
+py -3.12 -m uvicorn app.main:app --reload
+```
+
+The API exposes `GET /health` and `POST /courses`. Example request:
+
+```json
+{
+  "topic": "Stoic philosophy",
+  "weeks": 4,
+  "weekly_hours": 3,
+  "level": "beginner"
+}
+```
