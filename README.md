@@ -55,7 +55,8 @@ From `backend`:
 py -3.12 -m uvicorn app.main:app --reload
 ```
 
-The API exposes `GET /health` and `POST /courses`. Example request:
+The browser UI is available at the root URL. The API also exposes `GET /health`
+and `POST /courses`. Example request:
 
 ```json
 {
@@ -84,6 +85,6 @@ Then build and start the API and Redis:
 docker compose up --build
 ```
 
-The API is available at <http://localhost:8000>; interactive API docs are at
-<http://localhost:8000/docs>. Redis data is stored in a named Docker volume.
-Stop the services with `docker compose down`.
+The browser app is available at <http://localhost:8000>; interactive API docs
+are at <http://localhost:8000/docs>. Redis data is stored in a named Docker
+volume. Stop the services with `docker compose down`.

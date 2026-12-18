@@ -1,4 +1,7 @@
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from app.outline import generate_outline
 from app.schemas import CourseOutline, CourseRequest
 from app.sources import SourceRetrievalError, fetch_sources
@@ -30,3 +33,13 @@ def create_course(request: CourseRequest) -> CourseOutline:
             status_code=502,
             detail=f"Course generation failed: {error}",
         ) from error
+
+
+app.mount(
+    "/",
+    StaticFiles(
+        directory=Path(__file__).resolve().parents[2] / "frontend",
+        html=True,
+    ),
+    name="web",
+)

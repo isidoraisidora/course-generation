@@ -17,6 +17,14 @@ class CourseApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"status": "ok"})
 
+    def test_homepage_and_assets_are_served(self):
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Build your course", response.text)
+        self.assertEqual(self.client.get("/styles.css").status_code, 200)
+        self.assertEqual(self.client.get("/app.js").status_code, 200)
+
     @patch("app.main.generate_outline")
     @patch("app.main.fetch_sources")
     def test_create_course(self, fetch_sources, generate_outline):
