@@ -145,6 +145,12 @@ class GenerateOutlineTests(unittest.TestCase):
                 url="https://www.gutenberg.org/ebooks/45109",
                 content="Some things are in our control and others are not.",
             ),
+            SourceDocument(
+                provider="arxiv",
+                title="Stoicism and Decision Making",
+                url="https://arxiv.org/abs/2501.01234",
+                content="A study of decision making.",
+            ),
         ]
 
         result = generate_outline(request, sources)
@@ -152,13 +158,14 @@ class GenerateOutlineTests(unittest.TestCase):
         prompt = generate_json.call_args.args[1]
         self.assertIn("Stoicism is a school of Hellenistic philosophy.", prompt)
         self.assertIn("Some things are in our control and others are not.", prompt)
+        self.assertIn("A study of decision making.", prompt)
         instructions = generate_json.call_args.args[0]
         self.assertIn("lesson summary", instructions)
         self.assertIn("learning objectives", instructions)
         self.assertIn("review questions", instructions)
         self.assertEqual(
             [source.provider for source in result.sources],
-            ["wikipedia", "gutenberg"],
+            ["wikipedia", "gutenberg", "arxiv"],
         )
         self.assertEqual(len(result.weeks[0].learning_objectives), 2)
         self.assertEqual(len(result.weeks[0].review_questions), 2)

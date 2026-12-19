@@ -16,7 +16,7 @@ USER_AGENT = "CourseBuilder/1.0 (educational course generation)"
 class SourceDocument(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    provider: Literal["wikipedia", "gutenberg"]
+    provider: Literal["wikipedia", "gutenberg", "arxiv"]
     title: str
     url: str
     content: str
@@ -175,10 +175,57 @@ def fetch_gutenberg(topic: str) -> SourceDocument:
     )
 
 
-def fetch_sources(topic: str) -> list[SourceDocument]:
-    wikipedia_source = fetch_wikipedia(topic)
+def fetch_arxiv(topic: str) -> SourceDocument:
+    query = urlencode(
+        {
+            "search_query": f"all:{topic}",
+            "start": 0,
+            "max_results": 1,
+            "sortBy": "relevance",
+        }
+    )
+    search_url = f"https://export.arxiv.org/api/query?{query}"
     try:
-        gutenberg_source = fetch_gutenberg(topic)
-    except SourceRetrievalError:
-        return [wikipedia_source]
-    return [wikipedia_source, gutenberg_source]
+        feed = ElementTree.fromstring(_read_url(search_url, "arXiv"))
+    except ElementTree.ParseError as error:
+        raise SourceRetrievalError("arXiv returned an invalid search response.") from error
+
+    atom = "{http://www.w3.org/2005/Atom}"
+    for entry in feed.findall(f"{atom}entry"):
+        title = entry.findtext(f"{atom}title")
+        url = entry.findtext(f"{atom}id")
+        abstract = entry.findtext(f"{atom}summary")
+        if (
+            isinstance(title, str)
+            and title.strip()
+            and isinstance(url, str)
+            and url.strip()
+            and isinstance(abstract, str)
+            and abstract.strip()
+        ):
+            return SourceDocument(
+                provider="arxiv",
+                title=" ".join(title.split()),
+                url=url.strip(),
+                content=" ".join(abstract.split())[:MAX_SOURCE_CHARACTERS],
+            )
+
+    raise SourceRetrievalError(
+        f"arXiv returned no usable papers for {topic!r}."
+    )
+
+
+def fetch_sources(topic: str) -> list[SourceDocument]:
+    sources: list[SourceDocument] = []
+    errors: list[str] = []
+    for fetch_source in (fetch_wikipedia, fetch_gutenberg, fetch_arxiv):
+        try:
+            sources.append(fetch_source(topic))
+        except SourceRetrievalError as error:
+            errors.append(str(error))
+
+    if not sources:
+        raise SourceRetrievalError(
+            "No reference sources returned usable content. " + " ".join(errors)
+        )
+    return sources

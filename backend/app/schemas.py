@@ -75,7 +75,7 @@ class OutlineDraft(BaseModel):
 
 
 class SourceReference(BaseModel):
-    provider: Literal["wikipedia", "gutenberg"]
+    provider: Literal["wikipedia", "gutenberg", "arxiv"]
     title: str
     url: str
 

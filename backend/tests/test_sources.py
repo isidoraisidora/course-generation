@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from app.sources import (
     SourceRetrievalError,
+    fetch_arxiv,
     fetch_gutenberg,
     fetch_sources,
     fetch_wikipedia,
@@ -65,6 +66,23 @@ class SourceRetrievalTests(unittest.TestCase):
         self.assertEqual(source.url, "https://www.gutenberg.org/ebooks/45109")
 
     @patch("app.sources.urlopen")
+    def test_fetches_arxiv_paper_and_abstract(self, urlopen):
+        urlopen.return_value = io.BytesIO(
+            b'<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">'
+            b"<entry><id>https://arxiv.org/abs/2501.01234</id>"
+            b"<title>Kubernetes Scheduling Systems</title>"
+            b"<summary>  A study of container orchestration.  </summary></entry>"
+            b"</feed>"
+        )
+
+        source = fetch_arxiv("Kubernetes")
+
+        self.assertEqual(source.provider, "arxiv")
+        self.assertEqual(source.title, "Kubernetes Scheduling Systems")
+        self.assertEqual(source.content, "A study of container orchestration.")
+        self.assertEqual(source.url, "https://arxiv.org/abs/2501.01234")
+
+    @patch("app.sources.urlopen")
     def test_requires_matching_wikipedia_page(self, urlopen):
         urlopen.return_value = json_response({"query": {"pages": []}})
 
@@ -72,7 +90,7 @@ class SourceRetrievalTests(unittest.TestCase):
             fetch_wikipedia("no such topic")
 
     @patch("app.sources.urlopen")
-    def test_fetches_both_sources(self, urlopen):
+    def test_fetches_all_usable_sources(self, urlopen):
         urlopen.side_effect = [
             json_response({"pages": [{"key": "Stoicism"}]}),
             json_response(
@@ -92,13 +110,19 @@ class SourceRetrievalTests(unittest.TestCase):
                 b"<title>The Enchiridion</title></entry></feed>"
             ),
             io.BytesIO(b"Some things are in our control."),
+            io.BytesIO(
+                b'<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">'
+                b"<entry><id>https://arxiv.org/abs/2501.01234</id>"
+                b"<title>Stoicism and Decision Making</title>"
+                b"<summary>A study of decision making.</summary></entry></feed>"
+            ),
         ]
 
         sources = fetch_sources("Stoic philosophy")
 
         self.assertEqual(
             [source.provider for source in sources],
-            ["wikipedia", "gutenberg"],
+            ["wikipedia", "gutenberg", "arxiv"],
         )
 
     @patch("app.sources.urlopen")
@@ -121,12 +145,34 @@ class SourceRetrievalTests(unittest.TestCase):
                 b"<entry><id>invalid identifier</id><title>Unusable result</title></entry>"
                 b"</feed>"
             ),
+            io.BytesIO(
+                b'<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"/>'
+            ),
         ]
 
         sources = fetch_sources("Kubernetes")
 
         self.assertEqual([source.provider for source in sources], ["wikipedia"])
         self.assertEqual(sources[0].title, "Kubernetes")
+
+    @patch("app.sources.urlopen")
+    def test_uses_arxiv_when_wikipedia_and_gutenberg_have_no_results(self, urlopen):
+        urlopen.side_effect = [
+            json_response({"pages": []}),
+            io.BytesIO(
+                b'<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"/>'
+            ),
+            io.BytesIO(
+                b'<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">'
+                b"<entry><id>https://arxiv.org/abs/2501.01234</id>"
+                b"<title>Kubernetes Scheduling Systems</title>"
+                b"<summary>A study of container orchestration.</summary></entry></feed>"
+            ),
+        ]
+
+        sources = fetch_sources("Kubernetes")
+
+        self.assertEqual([source.provider for source in sources], ["arxiv"])
 
 
 if __name__ == "__main__":
