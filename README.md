@@ -25,9 +25,10 @@ Configuration:
 | `REDIS_URL` | Yes | — | Redis connection URL for persistent response caching |
 
 For each course topic, the CLI searches Wikipedia for an article extract and
-Project Gutenberg for a plain-text book. Both sources must return usable text;
-retrieval failures are reported rather than silently ignored. Their excerpts
-inform course generation, and their titles and URLs are included in the output.
+Project Gutenberg for a plain-text book. Wikipedia is required; if Project
+Gutenberg has no usable book or is unavailable, the course is generated from
+Wikipedia alone. Their excerpts inform course generation, and the available
+sources' titles and URLs are included in the output.
 The CLI validates every LLM response with Pydantic and caches successful
 responses in Redis, keyed by the prompts, schema, and model. Redis must be
 reachable before course generation.

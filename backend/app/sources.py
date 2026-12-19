@@ -176,4 +176,9 @@ def fetch_gutenberg(topic: str) -> SourceDocument:
 
 
 def fetch_sources(topic: str) -> list[SourceDocument]:
-    return [fetch_wikipedia(topic), fetch_gutenberg(topic)]
+    wikipedia_source = fetch_wikipedia(topic)
+    try:
+        gutenberg_source = fetch_gutenberg(topic)
+    except SourceRetrievalError:
+        return [wikipedia_source]
+    return [wikipedia_source, gutenberg_source]

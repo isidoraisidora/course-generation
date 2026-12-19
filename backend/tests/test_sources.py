@@ -101,6 +101,33 @@ class SourceRetrievalTests(unittest.TestCase):
             ["wikipedia", "gutenberg"],
         )
 
+    @patch("app.sources.urlopen")
+    def test_uses_wikipedia_when_gutenberg_has_no_usable_books(self, urlopen):
+        urlopen.side_effect = [
+            json_response({"pages": [{"key": "Kubernetes"}]}),
+            json_response(
+                {
+                    "title": "Kubernetes",
+                    "content_urls": {
+                        "desktop": {
+                            "page": "https://en.wikipedia.org/wiki/Kubernetes",
+                        }
+                    },
+                    "extract": "Kubernetes is an open-source container orchestration system.",
+                }
+            ),
+            io.BytesIO(
+                b'<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">'
+                b"<entry><id>invalid identifier</id><title>Unusable result</title></entry>"
+                b"</feed>"
+            ),
+        ]
+
+        sources = fetch_sources("Kubernetes")
+
+        self.assertEqual([source.provider for source in sources], ["wikipedia"])
+        self.assertEqual(sources[0].title, "Kubernetes")
+
 
 if __name__ == "__main__":
     unittest.main()
